@@ -31,5 +31,3 @@ class TransformerBlock(nn.Module):
         x = self.norm2(x + ff_output)
 
         return x, attention_weights
-
-

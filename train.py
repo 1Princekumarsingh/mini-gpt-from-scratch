@@ -1,6 +1,7 @@
 import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
+from pathlib import Path
 
 from tokenizer import CharacterTokenizer
 from dataset import LanguageModelDataset
@@ -35,6 +36,7 @@ batch_size = 8
 learning_rate = 3e-4
 epochs = 3
 val_split = 0.2
+checkpoint_path = Path("checkpoint.pt")
 
 # dataset
 split_idx = int(len(token_ids) * (1 - val_split))
@@ -71,8 +73,30 @@ model = GPT(
 # optimizer
 optimizer = torch.optim.AdamW(model.parameters(), lr = learning_rate)
 
+
+#load checkpoint if exist
+start_epoch = 0
+
+if checkpoint_path.exists():
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=device
+    )
+
+    model.load_state_dict(
+        checkpoint["model_state_dict"]
+    )
+
+    optimizer.load_state_dict(
+        checkpoint["optimizer_state_dict"]
+    )
+
+    start_epoch = checkpoint["epoch"] + 1
+
+    print(f"Resuming from epoch {start_epoch}")
+
 # training
-for epoch in range(epochs):
+for epoch in range(start_epoch, epochs):
     model.train()
 
     train_loss = 0.0
@@ -114,3 +138,34 @@ for epoch in range(epochs):
         f"Train Loss: {avg_train_loss:.4f} | "
         f"Val Loss: {avg_val_loss:.4f}"
     )
+
+# save final model weights
+torch.save(
+    model.state_dict(),
+    "mini_gpt.pt"
+)
+
+# save checkpoints
+checkpoint = {
+    "model_state_dict": model.state_dict(),
+    "optimizer_state_dict" : optimizer.state_dict(),
+    "epoch": epochs,
+    "training_loss": avg_train_loss,
+    "validation_loss": avg_val_loss,
+
+    "config": {
+        "vocab_size": vocab_size,
+        "max_seq_len": max_seq_len,
+        "d_model": d_model,
+        "num_heads": num_heads,
+        "d_ff": d_ff,
+        "num_layers": num_layers,
+    }
+}
+
+torch.save(
+    checkpoint,
+    checkpoint_path
+)
+
+print(f"Full checkpoint saved to {checkpoint_path}")
