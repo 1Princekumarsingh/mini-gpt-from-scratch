@@ -11,7 +11,7 @@ class GPTInputEmbedding(nn.Module):
         self.position_embedding = nn.Embedding(max_seq_len, d_model)
 
     def forward(self, token_ids):
-        batch_size, seq_len = token_ids.shape
+        _, seq_len = token_ids.shape
 
         positions = torch.arange(seq_len, device=token_ids.device)
 

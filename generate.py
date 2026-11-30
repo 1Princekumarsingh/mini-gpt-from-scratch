@@ -2,7 +2,7 @@ from pathlib import Path
 
 import torch
 
-from tokenizer import CharacterTokenizer
+from bpe_tokenizer import BPETokenizer
 from transformer import GPT
 
 # device
@@ -16,10 +16,14 @@ print("Using device:", device)
 # tokenizer
 project_dir = Path(__file__).resolve().parent
 
-with (project_dir / "data.txt").open("r", encoding="utf-8") as f:
-    text = f.read()
+tokenizer_path = project_dir / "tokenizer_files"
 
-tokenizer = CharacterTokenizer(text)
+if not tokenizer_path.is_dir():
+    raise FileNotFoundError(
+        f"Tokenizer files not found at {tokenizer_path}. Run train.py to create them."
+    )
+
+tokenizer = BPETokenizer.load(tokenizer_path)
 
 # load checkpoint
 checkpoint_path = project_dir / "checkpoint.pt"
@@ -47,7 +51,10 @@ model.eval()
 
 # prompt
 print("enter prompt")
-prompt = input().lower()
+prompt = " ".join(input().split())
+
+if not prompt:
+    raise ValueError("Prompt cannot be empty")
 
 unknown_chars = sorted(set(prompt) - tokenizer.stoi.keys())
 if unknown_chars:
@@ -61,7 +68,7 @@ token_ids = tokenizer.encode(prompt)
 token_ids = torch.tensor([token_ids], dtype=torch.long, device=device)
 
 # generate
-generated_ids = model.generate(token_ids, max_new_tokens=50)
+generated_ids = model.generate(token_ids, max_new_tokens=150)
 
 # decode
 generated_text = tokenizer.decode(generated_ids[0].tolist())

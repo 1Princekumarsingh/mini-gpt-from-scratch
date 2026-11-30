@@ -11,6 +11,21 @@ Eample:
 
 - Each token has a fixed ID in the vocabulary.
 
+## BPE Tokenizer
+- Instead of treating every word as a token, BPE learns which character or subword sequences occur frequently and merges them.
+
+Text
+ ↓
+Split into chars/bytes
+ ↓
+Count pairs
+ ↓
+Merge most frequent pair
+ ↓
+Repeat
+ ↓
+Tokens → Token IDs
+
 ## Token Embedding
 - token_embedding = nn.Embedding(vocab_size, d_model)
                   ↓
