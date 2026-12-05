@@ -41,6 +41,7 @@ class MultiHeadAttention(nn.Module):
         return x
 
     def forward(self, x, mask = None):
+        
         # project input into q, k , v
         Q = self.q_proj(x)
         K = self.k_proj(x)

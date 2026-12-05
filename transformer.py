@@ -56,7 +56,9 @@ class GPT(nn.Module):
         return logits, attention_weights
 
     @torch.no_grad()
-    def generate(self, token_ids, max_new_tokens, temperature=0.5, top_k=5, top_p=None):
+    def generate(self, token_ids, max_new_tokens, temperature=0.65, top_k=None, top_p=0.85):
+        if token_ids.size(1) == 0:
+            raise ValueError("token_ids must contain at least one token")
         if temperature <= 0:
             raise ValueError("temperature must be greater than 0")
         if top_k is not None and top_k <= 0:
